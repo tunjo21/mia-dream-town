@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8dce8">
+<title>Mia’s Dream Town – Software Engineering Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#573d59;--muted:#876d88;--shadow:0 10px 28px #9d668c26;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:Nunito,system-ui,sans-serif;background:#f9eaf0;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #9d70c7;outline-offset:3px}
+.topbar{max-width:1180px;margin:auto;padding:22px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand h1{font:clamp(15px,2.5vw,22px)/1.5 'Press Start 2P',monospace;margin:0;color:#9c5e83}
+.brand p{margin:7px 0 0;color:var(--muted);font-weight:700;font-size:13px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:2px solid #f0c9d9;background:#fff9f7;border-radius:999px;padding:9px 13px;font-weight:900;box-shadow:0 3px 0 #e9c5d5}
+.hud{max-width:1180px;margin:0 auto 12px;padding:0 22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hud-card{background:#fffaf5;border:2px solid #f0d5df;border-radius:15px;padding:9px 13px;box-shadow:var(--shadow);font-weight:900;font-size:13px}
+.hud-card strong{color:#c55e8b}
+.xp-wrap{display:flex;align-items:center;gap:8px;min-width:180px}
+.xp-track{height:9px;width:100px;background:#f0dce7;border-radius:99px;overflow:hidden}
+.xp-fill{height:100%;width:0;background:linear-gradient(90deg,#e99fbd,#b8a1e5);transition:width .3s}
+main{max-width:1180px;margin:auto;padding:0 22px 30px}
+.game-shell{background:#fffaf5;border:3px solid #e8c6d7;border-radius:24px;padding:12px;box-shadow:0 18px 45px #a66f8d25}
+.world{height:min(68vh,620px);min-height:460px;position:relative;overflow:hidden;border-radius:17px;border:3px solid #9e789a;
+ background:radial-gradient(ellipse at 12% 18%,#fff9 0 2px,transparent 3px),radial-gradient(ellipse at 84% 30%,#fff9 0 2px,transparent 3px),repeating-linear-gradient(0deg,transparent 0 48px,#ffffff30 49px 51px),repeating-linear-gradient(90deg,transparent 0 48px,#ffffff30 49px 51px),#d8edcf;
+ background-size:120px 110px,170px 130px,50px 50px,50px 50px,auto}
+.world:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 48%,#6d8d7a22 100%)}
+.path{position:absolute;background:#f8e7cf;border:3px solid #d9bba9;box-shadow:inset 0 0 0 3px #fff8}
+.road{left:0;right:0;top:43%;height:12%;border-left:0;border-right:0}
+.stub{width:6%;min-width:30px;transform:translateX(-50%);border-width:0 3px;z-index:1}
+.stub.t{top:32%;height:17%}.stub.b{top:49%;height:19%}
+.s1{left:20%}.s2{left:50%}.s3{left:80%}.s4{left:35%}.s5{left:65%}
+.town-sign{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fff8ed;border:3px solid #c58baa;border-radius:13px;padding:8px 14px;font:9px 'Press Start 2P',monospace;white-space:nowrap;box-shadow:0 4px 0 #dcb7ca;z-index:3}
+.decor{position:absolute;font-size:clamp(20px,3vw,33px);filter:drop-shadow(0 3px 0 #8ca78c55);user-select:none}
+.d2 {
+  font-size: 60px;
+}
+.d7 {
+  font-size: 40px;
+}
+.d6 {
+  font-size: 60px;
+}
+.d1{left:3%;top:14%}
+.d2{right:3%;top:24%}
+.d3{left:6%;bottom:6%}
+.d4{right:6%;bottom:6%}
+.d5{left:50%;bottom:12%}
+.d6{left:30%;top:23%}
+.d7{right:3%;top:60%}
+.d8{left:49%;top:23%}
+.building{position:absolute;left:var(--x);width:clamp(100px,16%,160px);height:clamp(100px,22%,145px);transform:translateX(-50%);border:0;background:transparent;filter:drop-shadow(0 7px 0 #866b8050);transition:transform .2s;z-index:2;padding:0}
+.building:hover{transform:translateX(-50%) translateY(-4px)}
+.building.top{top:11%}.building.bot{bottom:9%}
+.roof{position:absolute;left:0;right:0;top:0;height:43%;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--roof)}
+.body{position:absolute;left:8%;right:8%;top:36%;bottom:0;background:var(--house);border:3px solid #8f6b89;border-radius:8px 8px 4px 4px}
+.window{position:absolute;top:51%;width:22%;height:22%;background:#d8f0f2;border:3px solid #9b7896;border-radius:5px}
+.window.left{left:18%}.window.right{right:18%}
+.door{position:absolute;bottom:0;left:40%;width:22%;height:37%;background:#bd83a2;border:3px solid #8f6b89;border-bottom:0;border-radius:10px 10px 0 0}
+.emoji{position:absolute;z-index:3;top:34%;left:50%;transform:translate(-50%,-50%);font-size:clamp(20px,3vw,30px)}
+.name{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff8ed;border:2px solid #d9b7ca;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:900;box-shadow:0 3px 0 #dcb7ca;margin-top:2px}
+.name:before{content:attr(data-step) ". "}
+.b1{--x:20%;--roof:#e79fbd;--house:#ffe4e9}.b2{--x:50%;--roof:#b9a4e5;--house:#eee5ff}.b3{--x:80%;--roof:#e7bd88;--house:#fff0d6}.b4{--x:35%;--roof:#91c9b1;--house:#e0f3e6}.b5{--x:65%;--roof:#a8cfe0;--house:#e4f5fb}
+.player{position:absolute;z-index:5;width:46px;height:56px;left:6%;top:49%;transform:translate(-50%,-50%);pointer-events:none}
+.hair{position:absolute;left:7px;top:0;width:32px;height:25px;background:#68445d;border-radius:15px 15px 9px 9px;z-index:2}
+.face{position:absolute;left:11px;top:9px;width:24px;height:24px;background:#ffd8c9;border-radius:45%;z-index:3}
+.face:before,.face:after{content:"";position:absolute;top:12px;width:3px;height:4px;background:#583d59;border-radius:50%}
+.face:before{left:6px}.face:after{right:6px}
+.bow{
+  position:absolute;right:-3px;top:-2px;font-size:clamp(15px,2.5vw,18px);line-height:1;z-index:4
+}
+.arms{position:absolute;left:0;top:30px;width:46px;height:17px;z-index:2}
+.arms:before,.arms:after{content:"";position:absolute;top:0;width:8px;height:15px;background:#ffd8c9;border:1px solid #e9b9ad;border-radius:8px 8px 7px 7px}
+.arms:before{left:3px;transform:rotate(24deg)}
+.arms:after{right:3px;transform:rotate(-24deg)}
+.dress{position:absolute;left:9px;top:29px;width:28px;height:19px;background:#e98fb4;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%);z-index:3}
+.legs{position:absolute;left:14px;bottom:0;width:18px;height:8px;border-left:4px solid #76536c;border-right:4px solid #76536c}
+.player.moving{animation:bob .18s infinite alternate}
+@keyframes bob{to{transform:translate(-50%,-58%)}}
+.prompt{position:absolute;z-index:8;bottom:10px;left:50%;transform:translateX(-50%);background:#fffaf5;border:2px solid #dba6c0;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:900;box-shadow:var(--shadow);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.world-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 5px 2px;flex-wrap:wrap;color:var(--muted);font-size:12px;font-weight:800}
+.controls{display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,43px);gap:5px;margin:14px auto 2px;width:max-content}
+.controls button{border:2px solid #d9b4c9;background:#fff5fa;border-radius:12px;font-size:18px;box-shadow:0 3px 0 #e5c8d7;touch-action:none}
+.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
+.dialog-backdrop{position:fixed;inset:0;z-index:20;background:#513d5c88;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(5px)}
+.dialog-backdrop.open{display:flex}
+.dialog{position:relative;width:min(680px,100%);max-height:88vh;overflow:auto;background:#fffaf5;border:4px solid #d9a9c2;border-radius:22px;padding:24px;box-shadow:0 20px 70px #3d234955;animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.dialog h2{font:clamp(13px,2.5vw,18px)/1.7 'Press Start 2P',monospace;color:#a65e83;margin:0 42px 12px 0}
+.dialog h3{color:#9d6487;margin:18px 0 5px}
+.dialog p,.dialog li{line-height:1.65}
+.close{position:absolute;right:14px;top:14px;border:0;background:#f5dce7;border-radius:50%;width:36px;height:36px;font-weight:900;font-size:18px}
+.tag{display:inline-block;background:#f5e4ed;border:1px solid #ebcada;border-radius:999px;padding:5px 10px;margin:3px;font-size:12px;font-weight:900}
+.quest{background:#fff3f7;border-left:5px solid #dc8eb1;border-radius:9px;padding:12px 14px;margin:12px 0}
+.quest a,.dialog a{color:#9c507b;font-weight:900}
+.dialog-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.action{border:2px solid #d9a9c2;background:#f9e6ef;border-radius:999px;padding:9px 14px;font-weight:900}
+.action.primary{background:#d987aa;color:#fff;border-color:#c36e94}
+.side-note{max-width:1180px;margin:14px auto 0;padding:0 22px;color:#876d88;font-size:12px}
+.toast{position:fixed;z-index:30;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:#fffaf5;border:2px solid #d9a9c2;border-radius:999px;padding:11px 18px;font-weight:900;box-shadow:var(--shadow);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:650px){
+ .topbar{align-items:flex-start;flex-direction:column}.hud{padding:0 14px}main{padding:0 12px 24px}
+ .world{min-height:540px;height:66vh}
+ .building{width:96px;height:100px}.name{font-size:9px;padding:3px 6px}
+ .town-sign{top:0;font-size:7px}.controls{display:grid}.keyboard{display:none}.dialog{padding:20px 17px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Floating clouds */
+/* Floating clouds */
+.cloud {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  font-size: 45px;
+  opacity: 0.9;
+  left: -80px;
+  animation: cloudMove 40s linear infinite;
+}
+
+/* Cloud positions */
+.cloud-one {
+  top: 4%;
+  animation-duration: 40s;
+}
+
+.cloud-two {
+  top: 14%;
+  font-size: 35px;
+  animation-duration: 48s;
+  animation-delay: -12s;
+}
+
+.cloud-three {
+  top: 7%;
+  font-size: 40px;
+  animation-duration: 52s;
+  animation-delay: -25s;
+}
+
+.cloud-four {
+  top: 19%;
+  font-size: 32px;
+  animation-duration: 45s;
+  animation-delay: -32s;
+}
+
+/* Clouds travel from left to right */
+@keyframes cloudMove {
+  from {
+    left: -80px;
+  }
+  to {
+    left: calc(100% + 80px);
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><h1><span style="font-size:1.8em;">🎀</span> MIA’S DREAM TOWN</h1><p>Follow the path and explore my projects, skills &amp; experience ✨</p></div>
+  <div class="top-actions">
+    <button class="pill" id="journalBtn">📖 Quest journal</button>
+    <button class="pill" id="resetBtn">↻ Reset progress</button>
+  </div>
+</header>
+<section class="hud" aria-label="Game status">
+  <div class="hud-card">🌸 Explorer: <strong>Mia</strong></div>
+  <div class="hud-card xp-wrap">⭐ Score <strong id="xp">0</strong><span>/100</span><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div></div>
+  <div class="hud-card">🏡 Places: <strong id="visited">0/5</strong></div>
+</section>
+<main>
+ <section class="game-shell" aria-label="Playable portfolio game">
+  <div class="world" id="world" aria-label="Dream Town. Move with WASD or arrow keys and approach a building.">
+    <div class="town-sign">✿ WELCOME TO DREAM TOWN ✿</div>
+    <span class="cloud cloud-one">☁️</span>
+<span class="cloud cloud-two">☁️</span>
+<span class="cloud cloud-three">☁️</span>
+<span class="cloud cloud-four">☁️</span>
+    
+
+    <div class="path road"></div>
+    <div class="path stub t s1"></div><div class="path stub t s2"></div><div class="path stub t s3"></div>
+    <div class="path stub b s4"></div><div class="path stub b s5"></div>
+    <span class="decor d1">🌱</span><span class="decor d2">🌳</span><span class="decor d3">🌷</span><span class="decor d4">🌱</span><span class="decor d5">🐇</span><span class="decor d6">🌴</span><span class="decor d7">🌵</span><span class="decor d8">🌼</span>
+    <button class="building top b1" data-room="about" data-side="top" aria-label="Enter Welcome Cottage"><span class="roof"></span><span class="body"></span><span class="window left"></span><span class="window right"></span><span class="door"></span><span class="emoji">🏡</span><span class="name" data-step="1">Welcome Cottage</span></button>
+    <button class="building top b2" data-room="skills" data-side="top" aria-label="Enter Pink Tech Lab"><span class="roof"></span><span class="body"></span><span class="window left"></span><span class="window right"></span><span class="door"></span><span class="emoji">💻</span><span class="name" data-step="2">Pink Tech Lab</span></button>
+    <button class="building top b3" data-room="projects" data-side="top" aria-label="Enter Project Arcade"><span class="roof"></span><span class="body"></span><span class="window left"></span><span class="window right"></span><span class="door"></span><span class="emoji">🕹️</span><span class="name" data-step="3">Project Arcade</span></button>
+    <button class="building bot b4" data-room="experience" data-side="bot" aria-label="Enter Career Cafe"><span class="roof"></span><span class="body"></span><span class="window left"></span><span class="window right"></span><span class="door"></span><span class="emoji">☕</span><span class="name" data-step="4">Career Café</span></button>
+    <button class="building bot b5" data-room="contact" data-side="bot" aria-label="Enter Contact Castle"><span class="roof"></span><span class="body"></span><span class="window left"></span><span class="window right"></span><span class="door"></span><span class="emoji">💌</span><span class="name" data-step="5">Contact Castle</span></button>
+    <div class="player" id="player" role="img" aria-label="Mia’s avatar"><div class="hair"></div><div class="face"></div><div class="bow">🎀</div><div class="arms"></div><div class="dress"></div><div class="legs"></div></div>
+    <div class="prompt" id="prompt" aria-live="polite"></div>
+  </div>
+  <div class="world-footer"><span>✨ Please start at the Welcome Cottage and follow the road.</span><span class="keyboard">WASD / Arrows to move · E to view a house · X or Esc to leave</span></div>
+  <div class="controls" aria-label="Touch controls">
+    <button class="up" data-dir="up" aria-label="Up">▲</button><button class="left" data-dir="left" aria-label="Left">◀</button><button class="down" data-dir="down" aria-label="Down">▼</button><button class="right" data-dir="right" aria-label="Right">▶</button>
+  </div>
+ </section>
+</main>
+<p class="side-note">A small interactive portfolio experiment. Progress is saved on this device.</p>
+<div class="dialog-backdrop" id="backdrop" role="presentation">
+ <section class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1">
+  <button class="close" id="closeBtn" aria-label="Close">×</button>
+  <div id="dialogContent"></div>
+ </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const roomContent={
+ about:{title:'🏡 Welcome to Mia’s Cottage',xp:20,body:`<p>Hi, I’m <strong>Mia</strong> — a Software Engineering (Honours) student at <strong>Macquarie University</strong> in Sydney.</p>
+ <p>I enjoy turning ideas into working software, especially interactive web applications, games and tools that connect software with the real world. I have built projects using JavaScript, Java and Python, worked with hardware through ESP32, and collaborated in fast-paced team projects and hackathons.</p>
+ <h3>🎓 Education</h3><p><strong>Bachelor of Engineering (Honours), Software Engineering</strong><br>Macquarie University · February 2024 – expected graduation 2027<br>Entering final year in February 2027</p>
+ <h3>📚 Relevant coursework</h3><p>Web Development · Software Testing &amp; QA · API Design · Database Design (SQL)</p>
+ <h3>📷 A little about me</h3><p>Outside software engineering, I love photography — especially capturing nature and the ocean. I have a special love for the ocean; its colours, waves and peaceful atmosphere never get old.</p>
+ <h3>🌷 How I work</h3><p>I enjoy breaking problems into manageable tasks, testing edge cases, learning from feedback and working with others to build useful solutions. I also use AI development tools responsibly: I review, understand and test the output rather than relying on it blindly.</p>`},
+ skills:{title:'💻 The Pink Tech Lab',xp:20,body:`<p>My toolkit is growing through university coursework, personal projects, team development and practical experimentation.</p>
+ <h3>🌐 Web development</h3><span class="tag">JavaScript</span><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">LitElement</span><span class="tag">WebSockets</span><span class="tag">API design</span>
+ <h3>🧩 Programming languages &amp; databases</h3><span class="tag">Java</span><span class="tag">Python</span><span class="tag">C</span><span class="tag">SQL</span><span class="tag">SQLite</span>
+ <h3>🧪 Testing &amp; development tools</h3><span class="tag">JUnit</span><span class="tag">Edge-case testing</span><span class="tag">Debugging</span><span class="tag">Git</span><span class="tag">GitHub</span>
+ <h3>🤝 Engineering &amp; teamwork</h3><span class="tag">Agile sprints</span><span class="tag">System design notes</span><span class="tag">Problem breakdown</span><span class="tag">Requirements analysis</span><span class="tag">Prototype presentations</span>
+ <p><em>These are technologies and practices I’ve worked with through projects and study; I’m continuing to develop my skills.</em></p>`},
+ projects:{title:'🕹️ Project Arcade',xp:20,body:`<p>Welcome to the arcade! Here are selected projects, the technologies behind them and what I contributed. You can find my repositories on <a href="https://github.com/tunjo21" target="_blank" rel="noopener">GitHub ↗</a>.</p>
+ <div class="quest"><h3>🎯 Full-Body Whack-a-Mole</h3><p><strong>JavaScript · LitElement · WebSockets · ESP32 · In progress</strong></p><ul><li>Designed and implemented the game levels, difficulty progression and scoring mechanics using JavaScript and LitElement.</li><li>Integrated live ESP32 sensor data with the web game over WebSockets and tuned game speed to match the sensor response.</li><li>Manually tested three prototype versions and fixed the bugs found.</li></ul><p><strong>My contribution:</strong> Game logic, difficulty and sensor integration in a team project.</p></div>
+ <div class="quest"><h3>👗 Fashion Fits — AI Innovation Challenge</h3><p><strong>iSOFT Technologies × Macquarie University · Browser prototype</strong></p><ul><li>Worked with the team to research competitors, define the user problem and brainstorm the solution.</li><li>Helped build a working browser prototype in two days that reads a second-hand clothing tag from a photo and gives buyers a fit percentage.</li><li>Considered where AI adds value and where it should not be relied on exclusively.</li><li>Presented the solution to industry judges in both three-minute and ten-minute presentations.</li></ul></div>
+ <div class="quest"><h3>🕵️ APATE — Cyber Risk Analysis Platform</h3><p><strong>Python · Public APIs · Team of five · Hackathon MVP</strong></p><ul><li>Built Python social-media analysis bots using public APIs to flag suspicious or dangerous comments.</li><li>Developed visual intelligence tools to map relationships between scammers, cryptocurrency wallets, phone numbers, domains and repeat actors.</li><li>Collaborated in a five-person Agile team to deliver a functional MVP in an eight-hour hackathon, covering threat categorisation and risk tracking across five risk types.</li></ul></div>
+ <div class="quest"><h3>🧭 Troop Assignment &amp; Graph Validation System</h3><p><strong>Java · JUnit</strong></p><ul><li>Developed a graph-based validation system for troop-movement paths across more than 20 nodes.</li><li>Refactored the solution into more than 10 reusable helper methods.</li><li>Wrote more than 15 JUnit tests covering edge cases, with all tests passing.</li></ul></div>
+ <div class="quest"><h3>⭕ Tic-Tac-Toe Game with Score Database</h3><p><strong>Python · SQLite · In progress</strong></p><p>Building a modular, object-oriented application that stores player scores in an SQLite database across five or more modules.</p></div>
+ <div class="quest"><h3>♟️ Java Strategy Game</h3><p><strong>Java · Strategy design pattern</strong></p><ul><li>Decoupled four or more unit behaviours from the core game engine, allowing new units to be added without changing the engine code.</li><li>Fixed state-management bugs through more than 10 playtest and debugging cycles.</li></ul></div>`},
+ experience:{title:'☕ Career Café',xp:20,body:`<p>Working in busy customer-facing environments has strengthened my communication, teamwork, accuracy and ability to stay organised under pressure.</p>
+ <div class="quest"><h3>🛍️ Big W — Team Member</h3><p><strong>Town Hall, Sydney · 2024 – Present</strong></p><ul><li>Support daily transactions and store operations using POS, WorkJam and SuccessFactors enterprise systems.</li><li>Serve more than 100 customers per shift while maintaining accurate transactions.</li><li>Communicate clearly with colleagues and escalate issues when necessary.</li></ul></div>
+ <div class="quest"><h3>🍟 McDonald’s — Crew Member</h3><p><strong>Victoria Cross, Sydney · 2024 – 2026</strong></p><ul><li>Worked in a high-volume team environment.</li><li>Maintained accuracy, followed operational procedures and coordinated with colleagues to meet service demands.</li></ul></div>
+ <h3>✨ What I bring to a team</h3><p>Reliability, clear communication, willingness to learn, attention to detail and experience working collaboratively when things get busy.</p>`},
+ contact:{title:'💌 Contact Castle',xp:20,body:`<p>Thanks for exploring my portfolio! I’d love to connect about software engineering, web development, projects, internships or collaboration.</p>
+ <h3>Find me online</h3><p>🌐 <a href="https://github.com/tunjo21" target="_blank" rel="noopener">GitHub — tunjo21 ↗</a></p><p>💼 <a href="https://www.linkedin.com/in/tasmia-hossain-tunjomony" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+ <h3>📍 Based in</h3><p>Sydney, New South Wales, Australia</p>
+ <p>Feel free to reach out — I’m happy to chat about projects, ideas and opportunities.</p>`}
+};
+const $=id=>document.getElementById(id);
+const world=$('world'),player=$('player'),promptEl=$('prompt'),backdrop=$('backdrop'),dialogContent=$('dialogContent');
+const keys=new Set(),START={x:6,y:49};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let visited=new Set(JSON.parse(store.get('miaDreamTownVisited','[]')));
+let xp=Math.min(100, visited.size*20);
+let position={...START},nearby=null,lastTime=0,previousFocus=null,toastTimer;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function updateHUD(){
+ $('xp').textContent=xp;
+ $('xpFill').style.width=xp+'%';
+ $('visited').textContent=visited.size+'/5';
+}
+function notify(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
+function saveProgress(){store.set('miaDreamTownVisited',JSON.stringify([...visited]));store.set('miaDreamTownXP',String(xp))}
+function anchor(id){
+ const el=document.querySelector(`[data-room="${id}"]`),r=el.getBoundingClientRect(),w=world.getBoundingClientRect();
+ const y=el.dataset.side==='top'?r.bottom:r.top;
+ return {x:((r.left+r.width/2-w.left)/w.width)*100,y:((y-w.top)/w.height)*100};
+}
+function dist(a,b){const w=world.getBoundingClientRect();return Math.hypot((a.x-b.x)*w.width/100,(a.y-b.y)*w.height/100)}
+function findNearby(){
+ let found=null,best=Infinity;
+ for(const id in roomContent){const d=dist(position,anchor(id));if(d<best){best=d;found=id}}
+ return best<115?found:null;
+}
+function showDialog(html){
+ previousFocus=document.activeElement;
+ dialogContent.innerHTML=html;
+ backdrop.classList.add('open');document.body.style.overflow='hidden';$('closeBtn').focus();
+}
+function openRoom(id){
+ const room=roomContent[id];if(!room)return;
+ if(!visited.has(id)){visited.add(id);xp=Math.min(100,visited.size*20);saveProgress();updateHUD();notify('✨ +20 points for exploring this house!')}
+ else notify('Welcome back! 💗');
+ showDialog(`<h2 id="dialogTitle">${room.title}</h2>${room.body}<div class="dialog-actions"><button class="action primary" data-close>Back to town ✿</button></div>`);
+}
+function closeRoom(){
+ if(!backdrop.classList.contains('open'))return;
+ backdrop.classList.remove('open');document.body.style.overflow='';
+ if(previousFocus&&previousFocus.focus)previousFocus.focus();
+}
+function showJournal(){
+ const list=Object.values(roomContent).map((r,i)=>{const done=[...visited].includes(Object.keys(roomContent)[i]);
+  return `<p>${done?'🌸':'🔒'} <strong>${r.title.replace(/^\S+\s/,'')}</strong>: ${done?'Discovered':'Not discovered yet'}</p>`}).join('');
+ showDialog(`<h2 id="dialogTitle">📖 Quest Journal</h2><p><strong>Score: ${xp}/100</strong> · ${visited.size}/5 places discovered</p><div class="quest"><h3>Town explorer</h3><p>${visited.size===5?'🏆 All five houses explored! You completed Dream Town with a perfect score of 100/100.':'Explore each house and view its contents to earn 20 points. You can earn up to 100 points.'}</p></div><h3>Discovery log</h3>${list}<div class="dialog-actions"><button class="action primary" data-close>Back to town ✿</button></div>`);
+}
+function askReset(){
+ showDialog(`<h2 id="dialogTitle">↻ Reset progress?</h2><p>This clears your XP and discovered places on this device and puts you back at the start of the road.</p><div class="dialog-actions"><button class="action primary" id="confirmReset">Yes, reset</button><button class="action" data-close>Keep my progress</button></div>`);
+}
+function doReset(){
+ visited=new Set();xp=0;saveProgress();updateHUD();
+ position={...START};keys.clear();nearby=null;renderPlayer();
+ closeRoom();notify('Progress reset. Start again at the Welcome Cottage 🌷');
+}
+const pathEls=[...document.querySelectorAll('.path')];
+function onPath(x,y){
+ const w=world.getBoundingClientRect();
+ const px=w.left+x/100*w.width, py=w.top+y/100*w.height;
+ return pathEls.some(p=>{const r=p.getBoundingClientRect();return px>=r.left&&px<=r.right&&py>=r.top&&py<=r.bottom});
+}
+
+function renderPlayer(){player.style.left=position.x+'%';player.style.top=position.y+'%'}
+function frame(time){
+ const dt=Math.min((time-lastTime)/1000||0,0.05);lastTime=time;
+ if(!backdrop.classList.contains('open')){
+  let dx=0,dy=0;
+  if(keys.has('a')||keys.has('arrowleft'))dx--;if(keys.has('d')||keys.has('arrowright'))dx++;
+  if(keys.has('w')||keys.has('arrowup'))dy--;if(keys.has('s')||keys.has('arrowdown'))dy++;
+  const moving=dx||dy;
+  if(moving){
+ const l=Math.hypot(dx,dy);
+ const nx=clamp(position.x+dx/l*30*dt,4,96), ny=clamp(position.y+dy/l*30*dt,12,92);
+ if(onPath(nx,position.y))position.x=nx;
+ if(onPath(position.x,ny))position.y=ny;
+}
+  player.classList.toggle('moving',!!moving);renderPlayer();
+  const next=findNearby();
+  if(next!==nearby||!promptEl.textContent){
+   nearby=next;
+   promptEl.textContent=nearby?`Press E to view ${document.querySelector(`[data-room="${nearby}"] .name`).textContent}`:'Walk along the road. Start at 1 ✨';
+  }
+ }
+ requestAnimationFrame(frame);
+}
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+ if(k==='escape'||k==='x'){closeRoom();return}
+ if(backdrop.classList.contains('open'))return;
+ if(k==='enter')return;
+ if(k==='e'&&nearby){openRoom(nearby);return}
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))keys.add(k);
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('.building').forEach(b=>b.addEventListener('click',()=>openRoom(b.dataset.room)));
+document.querySelectorAll('[data-dir]').forEach(b=>{
+ const key={up:'w',down:'s',left:'a',right:'d'}[b.dataset.dir];
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(key)});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>keys.delete(key)));
+});
+$('journalBtn').addEventListener('click',showJournal);
+$('resetBtn').addEventListener('click',askReset);
+$('closeBtn').addEventListener('click',closeRoom);
+backdrop.addEventListener('click',e=>{
+ if(e.target===backdrop||e.target.closest('[data-close]'))closeRoom();
+ else if(e.target.id==='confirmReset')doReset();
+});
+saveProgress();updateHUD();renderPlayer();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
